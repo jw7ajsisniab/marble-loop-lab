@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e6">
+  <title>Marble Loop Lab</title>
+  <meta name="description" content="A small marble run simulator. See if your marble loops the green guide and drops through the gap below it.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f2a33'/%3E%3Ccircle cx='30' cy='35' r='17' fill='none' stroke='%23c9e83f' stroke-width='10' stroke-linecap='round' stroke-dasharray='86 22' transform='rotate(-35 30 35)'/%3E%3Ccircle cx='44' cy='19' r='8' fill='%23ff7a4d' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 56 56" focusable="false">
+            <circle cx="27" cy="31" r="16" fill="none" stroke="#c9e83f" stroke-width="9" stroke-linecap="round" stroke-dasharray="80 21" transform="rotate(-38 27 31)"/>
+            <circle cx="41" cy="16" r="7" fill="#ff7a4d" stroke="#fffdf8" stroke-width="2"/>
+            <circle cx="39" cy="14" r="2" fill="#fffdf8" opacity=".75"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <p class="eyebrow">Small science for big builds</p>
+          <h1>Marble Loop <span>Lab</span></h1>
+        </div>
+      </div>
+      <p class="intro">Will the marble make it around the green loop? Change the set-up, then press Run and watch where it goes.</p>
+    </header>
+
+    <main class="app">
+      <section class="stage-card card" aria-label="Marble run simulation">
+        <div class="stage-bar">
+          <div class="run-state" id="runState" role="status" aria-live="polite" data-tone="ready">
+            <span class="state-dot" aria-hidden="true"></span>
+            <span id="runStateText">Ready to run</span>
+          </div>
+          <button class="sketch-toggle" id="sketchToggle" type="button" aria-pressed="true">
+            <span class="sketch-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" focusable="false"><path d="M3.2 16.2l1.2-4.1L13.6 2.9a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L7.9 15.6l-4.7.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12.2 4.3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            </span>
+            <span>His drawing</span>
+            <span class="switch" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="scene" role="img" aria-label="Marble run apparatus with a funnel, white track, and green loop."></canvas>
+        </div>
+
+        <div class="stage-foot">
+          <div class="legend" aria-label="Legend">
+            <span><i class="key key-trail" aria-hidden="true"></i>Ball path</span>
+            <span><i class="key key-target" aria-hidden="true"></i>Predicted landing</span>
+            <span class="legend-extra"><i class="key key-sketch" aria-hidden="true"></i>His drawing</span>
+          </div>
+          <span class="stage-hint">Prediction updates as you slide</span>
+        </div>
+      </section>
+
+      <section class="setup card" aria-labelledby="setupTitle">
+        <header class="card-head">
+          <div>
+            <p class="kicker">Try a change</p>
+            <h2 id="setupTitle">Set it up</h2>
+          </div>
+          <button class="text-btn" id="resetDefaults" type="button">Reset set-up</button>
+        </header>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <label for="dropRange">Funnel drop height</label>
+            <output id="dropOut" for="dropRange">5.6 cm</output>
+          </div>
+          <input id="dropRange" type="range" min="24" max="100" step="2" value="56" aria-describedby="dropHelp">
+          <div class="slider-ends" aria-hidden="true"><span>Short drop</span><span>Big drop</span></div>
+          <p class="helper" id="dropHelp">How far the marble falls from the spout to the track.</p>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <label for="frictionRange">Track friction</label>
+            <output id="frictionOut" for="frictionRange">5.0</output>
+          </div>
+          <input id="frictionRange" type="range" min="0" max="10" step="0.5" value="5" aria-describedby="frictionHelp">
+          <div class="slider-ends" aria-hidden="true"><span>Slippery</span><span>Grippy</span></div>
+          <p class="helper" id="frictionHelp">More friction slows the marble on the track and in the green guide.</p>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <label for="lossRange">Speed loss at the lip</label>
+            <output id="lossOut" for="lossRange">8%</output>
+          </div>
+          <input id="lossRange" type="range" min="0" max="50" step="2" value="8" aria-describedby="lossHelp">
+          <div class="slider-ends" aria-hidden="true"><span>Keeps speed</span><span>Loses speed</span></div>
+          <p class="helper" id="lossHelp">How much speed the marble loses as it leaves the open lip.</p>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top">
+            <label for="sizeRange">Marble size</label>
+            <output id="sizeOut" for="sizeRange">26 mm</output>
+          </div>
+          <input id="sizeRange" type="range" min="20" max="32" step="2" value="26" aria-describedby="sizeHelp">
+          <div class="slider-ends" aria-hidden="true"><span>Small</span><span>Big</span></div>
+          <p class="helper" id="sizeHelp">A bigger marble sits a little higher on the track and in the loop.</p>
+        </div>
+      </section>
+
+      <section class="actions" aria-label="Run controls">
+        <button class="run-btn" id="runBtn" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6.2 3.6l10 6.4-10 6.4z" fill="currentColor"/></svg>
+          <span id="runLabel">Run</span>
+        </button>
+        <button class="reset-btn" id="resetBtn" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.2 10a5.8 5.8 0 1 0 1.8-4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3.4 3.2v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button class="slow-btn" id="slowBtn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6.2V10l2.6 1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Slow-mo</span>
+        </button>
+      </section>
+
+      <section class="result card" id="resultCard" aria-labelledby="resultTitle" aria-live="polite">
+        <div class="result-head">
+          <p class="kicker">What happens</p>
+          <span class="badge good" id="resultBadge">Loops and drops!</span>
+        </div>
+        <h2 id="resultTitle">It loops the green piece and drops out the bottom.</h2>
+        <p id="resultText">The marble rolls down the white track and climbs into the green guide. It wraps around the inside, drops through the gap below the loop and lands on the floor beneath it.</p>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Flight distance</span>
+            <strong id="flightValue">about 3 cm</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Ball ends</span>
+            <strong id="endsValue">Floor below the loop</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-foot">A simplified physics model of your real marble run. Tweak it, run it, and see what happens.</footer>
+  </div>
+
+  <noscript>
+    <p class="noscript">This marble run needs JavaScript to move. Please turn on JavaScript in your browser.</p>
+  </noscript>
+  <script src="sim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
